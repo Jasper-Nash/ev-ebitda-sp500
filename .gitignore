@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment (each person makes their own)
+.venv/
+
+# Jupyter autosave folders
+.ipynb_checkpoints/
+
+# OS clutter
+.DS_Store
+Thumbs.db
