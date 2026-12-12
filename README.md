@@ -2,10 +2,9 @@
 
 Team: Jasper Nash, Akhil Lewis, Jaden Kwon
 
-NYU Data Bootcamp (ECON-UB 232) final project. Bankers value companies with comparable company
-analysis: find similar companies and use their median EV/EBITDA multiple. We tried a machine
-learning version of that, predicting a company's EV/EBITDA from its fundamentals, and compared
-it with just using the sector median.
+Course: NYU Stern ECON-UB 232 — Final Project
+
+In investment banking, comparable company analysis values a firm by applying the median valuation multiple (such as EV/EBITDA) of an operational peer group. This project evaluates a machine learning alternative: predicting firm-level EV/EBITDA multiples directly from financial fundamentals and benchmarking model performance against a standard sector-median heuristic.
 
 ## Notebooks
 
@@ -16,20 +15,16 @@ it with just using the sector median.
 | `notebooks/03_more_models.ipynb` | random forest, gradient boosting, feature importance, KNN comps, clustering, all-models table | [open](https://colab.research.google.com/github/Jasper-Nash/ev-ebitda-sp500/blob/main/notebooks/03_more_models.ipynb) |
 | `notebooks/04_sentiment.ipynb` | FinBERT (Hugging Face) sentiment on news headlines, with vs. without | [open](https://colab.research.google.com/github/Jasper-Nash/ev-ebitda-sp500/blob/main/notebooks/04_sentiment.ipynb) |
 
-In Colab the notebooks read the data straight from this repo, so they run with nothing to upload.
+All notebooks pull data directly from this repository when opened in Google Colab. No manual file uploads are required.
 
 ## Data
 
-- Tickers: the S&P 500 list on Wikipedia. Financials: yfinance. Target: `enterpriseToEbitda`.
-- Downloaded once on 2026-12-12 with `src/data.py` and saved in `data/raw/`. 503 tickers requested,
-  502 came back with data (FISV was empty, but it's a Financials company so it gets dropped anyway).
-- Cleaning rules: drop Financials (77), negative EBITDA (1), multiples above 100 (6), and the second
-  share class of Alphabet, Fox and News Corp (3, same company twice). 416 companies left.
-  Cleaned table: `data/processed/model_table.csv`.
-- Headlines: the 10 most recent yfinance headlines for each of the 416 companies (4,160 total),
-  downloaded the same day with `src/sentiment.py` and saved in `data/raw/headlines_2026-12-12.csv`.
-- To avoid leakage we leave out anything built from the stock price or EV (market cap, P/E, P/S,
-  price/book, EV/revenue, forward multiples, beta, dividend yield) and measure size with log revenue.
+* **Universe & Sources:** S&P 500 constituents were sourced from Wikipedia, and financial fundamentals were retrieved via `yfinance` with `enterpriseToEbitda` as the target variable.
+* **Data Snapshot:** Collected once on 2026-12-12 using `src/data.py` and archived in `data/raw/`. Of 503 requested tickers, 502 returned data (`FISV` returned empty, though it belongs to the Financials sector and would have been excluded regardless).
+* **Sample Filtering:** To ensure valuation comparability, we excluded Financials (77), firms with negative EBITDA (1), extreme outliers with multiples exceeding 100x (6), and duplicate share classes for Alphabet, Fox, and News Corp (3). The resulting dataset contains 416 firms (`data/processed/model_table.csv`).
+* **News Headlines:** The 10 most recent `yfinance` headlines per company (4,160 total) were collected on the same date via `src/sentiment.py` and saved to `data/raw/headlines_2026-12-12.csv`.
+* **Leakage Prevention:** All variables derived from equity price or enterprise value—including market capitalization, P/E, P/S, P/B, EV/Revenue, forward multiples, beta, and dividend yield—were excluded from the feature set. Firm scale is proxied by log revenue.
+* **Outlier & Missingness Handling:** Severe right-tail fundamentals (debt-to-equity ratios up to 4,623 and earnings growth up to 13,000%) caused linear regression predictions to diverge (reaching 547x for one firm). To stabilize estimation without introducing data leakage, we log-transformed debt-to-equity and capped growth metrics, ROE, and payout ratios to fixed bounds of -100% and +300% (preprocessing strategy developed in consultation with Claude). Binary missingness indicators were added alongside imputed features.
 
 ## Results
 
@@ -70,17 +65,14 @@ py -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
-Then open the notebooks from the `notebooks/` folder. Only rerun `python src/data.py` or `python src/sentiment.py`
-if you want a new snapshot (it takes about 10 minutes and changes all the numbers).
+Launch any notebook from the `notebooks/` directory. Re-run `python src/data.py` or `python src/sentiment.py` only if you intend to pull a new market snapshot; doing so takes approximately 10 minutes and will change all reported figures.
 
-## Limits
+## Limitations
 
-- One snapshot in time: it explains today's multiples, it doesn't forecast them.
-- Only today's index members (survivorship bias).
-- About 400 companies, so test scores move a lot with the split. That's why we report the CV spread.
-- The fold-to-fold spread of CV RMSE (sd about 2-3) is bigger than most of the gaps between models.
-- The tuned models' CV scores are the best of several settings on the same folds, so they're a bit optimistic.
-- yfinance's free cash flow field is noisy (for some companies it's bigger than operating cash flow).
-- Headlines: only 10 recent ones per company, most about the stock price; after filtering, most
-  companies have 1-3 left, many headlines are really about other companies, and the keyword filter
-  still lets some price talk through.
+* **Cross-Sectional Scope:** The dataset captures a single point in time; models explain contemporaneous valuation dispersion rather than forecasting future multiples.
+* **Survivorship Bias:** The sample includes only current S&P 500 constituents.
+* **Small-Sample Variance:** With 416 firms, held-out test performance is sensitive to the train-test split, motivating our focus on cross-validation spread.
+* **High Fold Variance:** Cross-validation RMSE standard deviations (approximately 2–3x) exceed the performance differences between several competing models.
+* **Hyperparameter Selection Optimism:** Reported CV metrics for tuned models reflect the best-performing configurations across shared folds and therefore carry mild optimistic bias.
+* **Source Data Anomalies:** `yfinance` free cash flow values contain reporting inconsistencies (exceeding operating cash flow for certain firms).
+* **Headline Coverage & Noise:** Restricting collection to 10 recent headlines per ticker yields sparse non-price coverage (typically 1–3 headlines per firm after filtering). Residual noise persists because many headlines primarily concern peer firms, and keyword filtering cannot remove all price-commentary leakage.
