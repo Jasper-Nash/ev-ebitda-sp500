@@ -1,0 +1,9 @@
+model,CV RMSE mean,CV RMSE sd,test RMSE,test MAE,test R2
+gradient boosting,8.7,2.45,6.69,4.61,0.43
+random forest,8.97,2.84,8.0,5.1,0.18
+decision tree,9.59,3.07,9.27,5.9,-0.1
+sector median,9.8,3.03,8.37,5.39,0.1
+k-nearest neighbors,9.81,2.91,7.95,5.17,0.19
+cluster median,10.21,3.03,8.34,5.48,0.11
+overall median,10.36,2.99,8.95,5.89,-0.03
+linear regression,10.92,2.17,9.3,5.92,-0.11

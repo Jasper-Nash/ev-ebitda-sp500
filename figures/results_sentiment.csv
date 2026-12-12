@@ -1,0 +1,7 @@
+model,features,CV RMSE mean,CV RMSE sd
+linear regression,fundamentals only,13.94,8.54
+gradient boosting,fundamentals only,9.3,1.68
+linear regression,+ news sentiment,14.03,8.61
+gradient boosting,+ news sentiment,9.37,1.78
+linear regression,+ all-headline sentiment (leaky),13.75,8.08
+gradient boosting,+ all-headline sentiment (leaky),9.45,1.74
