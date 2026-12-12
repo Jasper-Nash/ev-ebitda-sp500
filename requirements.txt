@@ -9,3 +9,5 @@ yfinance>=0.2.50   # tested 1.8.0
 requests>=2.31     # tested 2.34.2
 lxml>=5.0          # tested 6.2.1 (pandas.read_html needs it)
 jupyter            # tested 1.1.1
+transformers>=4.40 # tested 5.27.1 (FinBERT in 04_sentiment, preinstalled in Colab)
+torch>=2.2         # tested 2.15.0 (large download; only needed for 04_sentiment)
